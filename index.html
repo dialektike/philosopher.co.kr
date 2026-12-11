@@ -34,6 +34,136 @@
 	<section id="primary" class="site-content">
 		<div id="content" role="main">
 			
+	<article id="post-489" class="post-489 post type-post status-publish format-standard hentry category-etc tag-laiv tag-r2r tag-dac tag-harmony-%C2%B5dac tag-crescendo-verse tag-clock tag-accusilicon">
+		<header class="entry-header">
+			<h1 class="entry-title">
+				<a href="/2026/12/11/489.html" rel="bookmark">LAiV µDAC and VERSE: Do They Use the Same Clock?</a>
+			</h1>
+		</header>
+
+		<div class="entry-content">
+			<p>The LAiV Crescendo VERSE ($849) is an all-in-one that puts an R-2R DAC, an analog-volume preamplifier and a headphone amplifier in one chassis. LAiV presents it as sharing the design DNA of the Harmony series. So what does it have in common with the Harmony µDAC I use, and where does it differ? This post looks at one thing only, the <strong>clock</strong>, and checks it against the part markings visible in published photos of the two boards.</p>
+<h2 id="1-what-the-official-material-says">1. What the official material says</h2>
+<p>The <strong>Harmony µDAC</strong>&rsquo;s clock is stated plainly in the official specifications. The Clock entry on LAiV&rsquo;s spec page reads &ldquo;Accusilicon AS318-B Ultra-Low Phase Noise FEMTO Oscillator&rdquo;, and the unit also supports synchronization to an external I²S master clock.</p>
+<p>The <strong>Crescendo VERSE</strong> is a different story. Reviews and launch articles say only that digital inputs are buffered in a FIFO and then reclocked by on-board crystal oscillators. No oscillator model is named. The Accusilicon name, which was central to the µDAC&rsquo;s marketing, does not appear anywhere in the VERSE material I could find.</p>
+<p>The official material alone cannot settle the question, so I looked at the boards.</p>
+<h2 id="2-method">2. Method</h2>
+<p>I enlarged published interior photos of both units and read the laser markings on the oscillators next to the FPGA.</p>
+<ul>
+<li><strong>µDAC:</strong> I used the <strong>original file (3405×2270)</strong> of the interior photo on LAiV&rsquo;s official product page. In the copies of the same photo on review sites (1100 px, 900 px) the markings are smeared and unreadable. The characters only appear at the original resolution.</li>
+<li><strong>VERSE:</strong> I used the digital-board photo (1920×1200) from the HiFi Knights review gallery.</li>
+</ul>
+<h2 id="3-results">3. Results</h2>
+<h3 id="harmony-µdac">Harmony µDAC</h3>
+<p>A small SMD oscillator right next to the FPGA (Altera Cyclone IV <strong>EP4CE22F17C8N</strong>) carries this marking:</p>
+<pre><code>45.1584
+(logo) AS318-B  + lot code
+</code></pre>
+<p>It is an <strong>Accusilicon AS318-B</strong>, as the specifications say, running at 45.1584 MHz (= 1024 × 44.1 kHz), the master clock for the 44.1 kHz family. The part number is printed in full even on this small package, which matters later. There is also a separate 24 MHz auxiliary oscillator marked &ldquo;24.0&rdquo;, and the MCU is an ST STM32F446VET6.</p>
+<p>One more oscillator sits beside them. It appears to be the 48 kHz-family part (49.152 MHz). It is in the same small SMD package as the AS318-B and has the same marking layout: two lines, with the second line starting with a logo. But it is out of focus in the photo and I could not read the characters. It is probably from the same series, but the only oscillator confirmed by its marking as an AS318-B is the 45.1584 MHz one.</p>
+<h3 id="crescendo-verse">Crescendo VERSE</h3>
+<p>Two audio oscillators sit side by side next to the FPGA (Altera Cyclone IV <strong>EP4CE6F17C8N</strong>):</p>
+<pre><code>E45.15N        E49.15N
+E4MJK          E4MJK
+</code></pre>
+<p>The frequencies are 45.1584 MHz and 49.152 MHz. This is the usual dual-clock arrangement, with one clock for each sample-rate family so that both divide down by integers.</p>
+<p>There are two MCUs. The larger is an ST STM32F446VET6 (the first line of its marking is faint; only &ldquo;446&rdquo; and &ldquo;VET6&rdquo; are clear) and the smaller is an STM32F103RCT6. The 8.000 MHz oscillator sits next to the F103. A 24.000 MHz auxiliary oscillator and an AKM AK4137EQ sample-rate converter are also visible.</p>
+<p><strong>There is no Accusilicon logo and no AS318 part number.</strong> The second line, &ldquo;E4MJK&rdquo;, is identical on both oscillators. Since two parts of different frequencies share the same string, it is more likely a series code or a date code than an individual lot code, but I could not determine what it means.</p>
+<h2 id="4-verdict">4. Verdict</h2>
+<table>
+	<thead>
+			<tr>
+					<th>Item</th>
+					<th>Harmony µDAC</th>
+					<th>Crescendo VERSE</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>FPGA</td>
+					<td>Altera Cyclone IV EP4CE22F17C8N</td>
+					<td>Altera Cyclone IV EP4CE6F17C8N</td>
+			</tr>
+			<tr>
+					<td>MCU</td>
+					<td>STM32F446VET6</td>
+					<td>STM32F446VET6 + STM32F103RCT6</td>
+			</tr>
+			<tr>
+					<td>Audio clock marking</td>
+					<td><strong>45.1584 / AS318-B</strong></td>
+					<td><strong>E45.15N / E49.15N, E4MJK</strong></td>
+			</tr>
+			<tr>
+					<td>Clock part</td>
+					<td>Accusilicon AS318-B femto oscillator (marking confirmed on the 45.1584 MHz part only)</td>
+					<td>Manufacturer not identified (not an AS318-B)</td>
+			</tr>
+			<tr>
+					<td>Frequencies</td>
+					<td>45.1584 MHz (49.152 MHz part unread)</td>
+					<td>45.1584 / 49.152 MHz</td>
+			</tr>
+			<tr>
+					<td>Auxiliary clocks</td>
+					<td>24 MHz</td>
+					<td>24 MHz, 8 MHz (next to the F103)</td>
+			</tr>
+			<tr>
+					<td>Reclocking</td>
+					<td>Not confirmed from public material</td>
+					<td>FIFO + on-board oscillators</td>
+			</tr>
+			<tr>
+					<td>External clock</td>
+					<td>I²S master clock sync</td>
+					<td>I²S clock supported (&ldquo;Clock local/I2S&rdquo; menu)</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>The audio clocks in the two units are different parts.</strong> The frequencies and the placement next to the FPGA are the same, but the marking schemes are completely different. As the µDAC shows, the AS318-B carries its part number even in the small SMD version. So the reading &ldquo;the VERSE also uses an AS318-B, and the marking was left off because the package is small&rdquo; is hard to sustain.</p>
+<p>That is as far as the evidence goes. The manufacturer of the VERSE oscillators cannot be identified from the markings alone, so there is no way to tell whether their grade is lower than, equal to or higher than the AS318-B.</p>
+<p>For reference, the retail AS318-B is also sold in large metal packages (SMD1409, DIP14) labelled &ldquo;Accusilicon AS318-B-451584 45.1584M&rdquo;. The datasheet lists a small 2520-size SMD version as well, and judging by its size, the part on the µDAC board is this small version.</p>
+<h2 id="5-what-this-means">5. What this means</h2>
+<p>Looking at the platform alone, the two units are close relatives. They share the FPGA family (Cyclone IV E, same F17 package), the main MCU (STM32F446VET6 in both) and the 24 MHz auxiliary clock. The nominal XLR output specifications also match: about 4 Vrms maximum with an output impedance of about 82 Ω (the VERSE&rsquo;s RCA output is half that, 41 Ω). Note that 82 Ω is the figure from the spec sheets. Hi-Fi News measured the µDAC&rsquo;s XLR output impedance at 41 Ω.</p>
+<p>The two may share the ladder design, but the conversion stages are not identical. According to the 6moons review, the VERSE contains a 1-bit modulator, while the µDAC converts DSD to PCM and sends it to the ladder.</p>
+<p>Within the same family, two parts have changed. One is the clock: the VERSE uses <strong>an oscillator other than the AS318-B.</strong> The other is the FPGA. The µDAC&rsquo;s EP4CE22 and the VERSE&rsquo;s EP4CE6 come in the same package, but the EP4CE6 is a lower model with far less logic capacity.</p>
+<p>The prices suggest a reason. The µDAC was $994 (excluding VAT) at the time of the HiFi-Advice review, and 6moons gives $1,049. The VERSE adds a preamplifier and a headphone amplifier and still costs $849. With more functions at a lower price, cost had to be saved somewhere, and the clock and the FPGA may be where. This is an inference from the prices and the part differences. LAiV has not said so, and there is no evidence that the replacement oscillator actually performs worse. The FPGA may simply have been sized to the logic the design needs.</p>
+<p>How much of this difference is audible is a separate question. The VERSE reclocks through a FIFO, so it is isolated from jitter on the input side. In that structure, however, the quality of the conversion clock is determined entirely by the on-board oscillator. The FIFO does not make the oscillator matter less; it puts the whole responsibility on it. An external I²S clock can also be used, but in that mode the unit is slaved to the clock the source sends, so the result depends on the source&rsquo;s clock quality.</p>
+<p>In short, the VERSE is &ldquo;a unit on a platform close to the µDAC&rsquo;s, with a preamplifier, a headphone amplifier and a 1-bit path added, the clock changed to an oscillator other than the AS318-B, and the FPGA changed to a lower model in the same family.&rdquo; Whether that oscillator is a step down cannot be said from the evidence in this post.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Everything here comes from <strong>reading markings in published photos</strong>. I did not open either unit.</li>
+<li>The µDAC&rsquo;s 49.152 MHz oscillator is out of focus in the photo and its marking could not be read. I confirmed only that its package and marking layout match the AS318-B.</li>
+<li>The µDAC photo is a promotional photo from the manufacturer&rsquo;s product page. Production units may use different parts.</li>
+<li>The VERSE photo shows the single unit a reviewer received. Parts may have changed between production runs.</li>
+<li>The manufacturer and grade of the VERSE oscillators, and the meaning of the &ldquo;E4MJK&rdquo; marking, were not identified.</li>
+<li>Whether the µDAC reclocks through a FIFO could not be confirmed from public material.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.laiv.audio/harmony-udac">LAiV — Harmony µDAC product page</a> (original interior photo 9K3A6764)</li>
+<li><a href="https://www.laiv.audio/harmony-udac-specs">LAiV — Harmony µDAC Tech Specs</a> (Clock: Accusilicon AS318-B)</li>
+<li><a href="https://hifiknights.com/reviews/sources/laiv-audio-crescendo-verse/">HiFi Knights — LAiV Audio Crescendo VERSE review</a> (description of the internals; oscillator, MCU and FPGA markings read from gallery photo 7-2)</li>
+<li><a href="https://darko.audio/2026/02/laivs-crescendo-verse-is-a-one-box-r2r-dac-active-pre-amp-headphone-amp/">Darko.Audio — LAiV&rsquo;s Crescendo Verse is a one box R2R DAC, active pre-amp &amp; headphone amp</a> (FIFO + on-board crystal oscillator reclocking)</li>
+<li><a href="https://twitteringmachines.com/review-laiv-crescendo-verse-dac/">Twittering Machines — Review: LAiV Crescendo Verse DAC</a> (external I²S clock support)</li>
+<li><a href="https://6moons.com/audioreview_articles/laiv-audio-crescendo-verse/3/">6moons — LAiV Audio Crescendo Verse</a> (1-bit modulator in the VERSE, µDAC price of $1,049)</li>
+<li><a href="https://www.ecoustics.com/reviews/laiv-crescendo-verse-2026/">ecoustics — LAiV Crescendo VERSE Review</a></li>
+<li><a href="https://www.audiophonics.fr/en/dac-with-volume/laiv-crescendo-verse-black-p-21507.html">Audiophonics — LAiV Crescendo VERSE</a> (output voltage and impedance specifications)</li>
+<li><a href="https://www.hifi-advice.com/blog/review/digital-reviews/spdif-dac-reviews/laiv-harmony-udac/">HiFi-Advice — LAiV Harmony uDAC review</a> (µDAC interior photo at 1100 px, retail price of $994)</li>
+<li><a href="https://www.hifinews.com/content/laiv-harmony-%CE%BCdac-usb-dac-0">Hi-Fi News — LAiV Harmony µDAC Lab Report</a> (measured XLR output impedance of 41 Ω)</li>
+<li><a href="https://www.hifisentralen.com/lagringsplass/2020/10/Accusilicon.pdf">Accusilicon AS318-B datasheet (PDF)</a> (2520, SMD1409 and DIP14 packages; phase noise)</li>
+<li><a href="https://www.audiophonics.fr/en/composants-electronique-horloges/accusilicon-as318-b-451584-ultra-low-jitter-clock-45mhz-p-14033.html">Audiophonics — Accusilicon AS318-B-451584</a> (appearance of the retail part)</li>
+</ul>
+
+		</div>
+
+		<footer class="entry-meta">
+			This entry was posted in <a href="/category/etc.html" rel="category tag">ETC.</a> and tagged <a href="/tag/accusilicon.html" rel="tag">Accusilicon</a>, <a href="/tag/clock.html" rel="tag">Clock</a>, <a href="/tag/crescendo-verse.html" rel="tag">Crescendo VERSE</a>, <a href="/tag/dac.html" rel="tag">DAC</a>, <a href="/tag/harmony-%C2%B5dac.html" rel="tag">Harmony µDAC</a>, <a href="/tag/laiv.html" rel="tag">LAiV</a>, <a href="/tag/r2r.html" rel="tag">R2R</a> on <a href="/2026/12/11/489.html" title="4:45 am" rel="bookmark"><time class="entry-date" datetime="2026-12-11T04:45:00+00:00">2026/12/11</time></a><span class="by-author"> by <span class="author vcard"><a class="url fn n" href="/author/dialektike.html" title="View all posts by dialektike" rel="author">dialektike</a></span></span>.
+		</footer>
+	</article>
+
+			
 	<article id="post-488" class="post-488 post type-post status-publish format-standard hentry category-etc">
 		<header class="entry-header">
 			<h1 class="entry-title">
@@ -592,33 +722,6 @@ comparison.class &lt;- cbind(comparison.class,multilevel.class)
 	</article>
 
 			
-	<article id="post-412" class="post-412 post type-post status-publish format-standard hentry category-history-of-philosophy category-ancient-philosophy">
-		<header class="entry-header">
-			<h1 class="entry-title">
-				<a href="/2016/04/04/412.html" rel="bookmark">#원자론자들</a>
-			</h1>
-		</header>
-
-		<div class="entry-content">
-			<p>#원자론자들</p>
-<p>3-1. 소크라테스 이전 시대의 마지막을 장식하면서 가장 두드러지게 현대 과학을 예견하게 한 인물로 밀레토스 출신의 레우키포스와 압데라 출신의 데모크리토스를 들 수 있다. 이들의 이름은 마치 무척 닮은 두 사람을 지칭하는 듯이 항상 함께 언급되므로 둘이 함께 원자론을 처음 제시하였다고 생각하기 쉽지만, 사실 레우키포스에 대해서는 데모크리토스의 스승이었다는 점을 제외하면 거의 알려진 바가 없다. 현재 우리가 원자론에 대하여 아는 지식은 거의 모두 데모크리토스가 남긴 저술에 의존한다.</p>
-<p>3-2. 데모크리토스는 초기의 중요 철학자들 중 그리스 본토에서 태어난 최초의 인물이다.</p>
-<p>3-3. 데모크리토스의 기본 입장은 물체를 무한히 나눌 수 없다는 것이다. 이런 결론에 이른 논증 과정을 현재 정확히 알 수는 없지만 아리스토텔레스는 아마 다음과 같이 진행되었으리라고 추측한다. 어떤 종류의 물체라도 한 조각 잘라내어 다시 그것을 현재 정확히 알 수는 없지만 아리스토텔레스는 아마 다음과 같이 진행되었으리라고 추측한다. 어떤 종류의 물체라도 한 조각을 잘라 내어 다시 그것을 가능한 한 작게 잘라 나누어 보자. 그것이 더 이상 나눌 수 없는 작은 조각이 되면 이 일을 멈출 수밖에 없다. 물체를 무한히 나눌 수 있다고 가정해서는 안 된다. 만일 그럴 수 있다고 가정하려면 이렇게 끝까지 나눈 후에 그 다음에는 무슨 일이 일어나겠는가를 한번 생각해 보자. 만일 무한한 수의 부분들 각각이 어떤 크기도 지닌다면 부분들은 다시 나뉠 수 있어야만 하는데, 이는 이미 끝까지 나누었다는 가정과 모순을 일으킨다. 반면에 만일 각각의 부분들이 어떤 크기도 지니지 않는다면 이들을 아무리 더한다 할지라도 어떤 분량에도 도달할 수 없다. 영은 무한히 더하더라도 여전히 영이기 때문이다. 따라서 우리는 물체를 이렇게 나누는 일에는 어떤 한계가 있으며, 가능한 한 작게 나뉜 부분들도 반드시 크기와 형태를 지님에 틀림없다고 결론지어야 한다. 데모크리토스는 더 이상 나눌 수 없는 이 작은 물체를 바로 &lsquo;원자&rsquo;라고 불렀다.</p>
-<p>3-4. 데모크리토스는 원자들은 너무 작아서 감각을 통해서는 인식되지 않는다고 생각하였다. 하지만 원자들의 수는 무한하며, 무한하게 다양한 모습으로 등장할 수 있지만 원자들 자체는 영원히 존재한다. 엘레아학파와는 달리 데모크리토스는 진공을 허용하더라도 아무 모순이 발생하지 않는다고 주장한다. 진공은 존재하며, 이 무한한 텅 빈 공간에서 원자들은 마치 어두운 방에 빛줄기가 비칠 때 보이는 먼지처럼 끊임없이 운동한다. 원자들은 서로 다른 형태를 보인다. 원자들은 형태가 서로 다를 수도 있고, 결합의 순서가 또는 위치가 다를 수도 있다. 원자들은 끊임없이 운동하면서 결합하기도 한다.</p>
-<p>3-5. 아낙사고라스와 마찬가지로 데모크리토스도 다수의 세계가 존재한다고 생각한다.<br>
-&lsquo;서로 크기가 다른 무수히 많은 세계들이 존재한다.&rsquo;<br>
-데모크리토스는 오직 원자와 빈 공간, 둘만이 실재한다고 생각한다. 우리가 물이나 불, 식물이나 인간으로 인식하는 대상들 모두는 빈 공간에서 서로 결합된 원자에 지나지 않는다. 우리가 감각을 통해서 파악하는 성질들은 실재하지 않으며, 이들은 단지 관습의 결과일 뿐이다.</p>
-<p>3-6. 데모크리토스는 우리가 지각하는 성질들이 어떻게 서로 다른 종류의 원자와 그 배열로부터 생겨나는지를 상세히 설명한다. 예를 들면 매운 맛은 작고, 날카롭고, 모나고, 표면에 굴곡이 있는 원자들로부터, 단 맛은 크고, 둥글고, 부드러운 원자들로부터 생긴다. 우리가 감각을 통해서 얻는 지식은 원자론에 의해서 밝혀지는 지식에 비하면 단지 어둠에 지나지 않는다. 자신의 여러 주장을 정당화하기 위하여 데모크리토스는 체계적인 인식론을 발전시켰다.</p>
-<p>3-7. 데모크리토스는 자연학뿐만 아니라 윤리학에 대해서도 많은 글을 썼다. 많은 내용이 격언의 형태로 오늘날까지 전하는데 이 중 몇몇은 일상에서 자주 인용되기도 한다. 아래의 8장에서 살펴보겠지만, 그가 남긴 언급들을 주의 깊게 검토해 보면 그가 체계적인 도덕 이론을 전개한 최초의 사상가 중 한 사람임을 확인할 수 있다.</p>
-
-		</div>
-
-		<footer class="entry-meta">
-			This entry was posted in <a href="/category/history-of-philosophy/ancient-philosophy.html" rel="category tag">고대철학</a>, <a href="/category/history-of-philosophy.html" rel="category tag">서양철학사</a> on <a href="/2016/04/04/412.html" title="2:05 pm" rel="bookmark"><time class="entry-date" datetime="2016-04-04T14:05:12+00:00">2016/04/04</time></a><span class="by-author"> by <span class="author vcard"><a class="url fn n" href="/author/kjwon9505.html" title="View all posts by 종원 강" rel="author">종원 강</a></span></span>.
-		</footer>
-	</article>
-
-			
 		<nav id="nav-below" class="navigation">
 			<h3 class="assistive-text">Post navigation</h3>
 			<div class="nav-previous"><a href="/page/2/index.html"><span class="meta-nav">&larr;</span> Older posts</a></div>
@@ -633,11 +736,11 @@ comparison.class &lt;- cbind(comparison.class,multilevel.class)
 			<aside id="recent-posts-2" class="widget widget_recent_entries">
 			<h3 class="widget-title">Recent Posts</h3>
 			<ul>
+				<li><a href="/2026/12/11/489.html">LAiV µDAC and VERSE: Do They Use the Same Clock?</a></li>
 				<li><a href="/2026/12/11/488.html">Getting a Notification When a Terminal Command Finishes on a Mac</a></li>
 				<li><a href="/2026/12/11/487.html">맥 터미널에서 명령이 끝나면 알림 받기</a></li>
 				<li><a href="/2026/12/11/486.html">워드프레스에서 Hugo로 옮겼습니다</a></li>
 				<li><a href="/2017/07/29/485.html">LOPES, 제6회 교통데이터 활용공모전 최우수상 수상!</a></li>
-				<li><a href="/2017/01/30/481.html">KBO 팀간 승패 자료를 github.com 에 올렸습니다.</a></li>
 			</ul>
 		</aside>
 
@@ -648,7 +751,7 @@ comparison.class &lt;- cbind(comparison.class,multilevel.class)
 				<li class="cat-item"><a href="/category/data-analysis.html">Data analysis</a> (6)
 				</li>
 
-				<li class="cat-item"><a href="/category/etc.html">ETC.</a> (5)
+				<li class="cat-item"><a href="/category/etc.html">ETC.</a> (6)
 				</li>
 
 				<li class="cat-item"><a href="/category/uncategorized.html">Uncategorized</a> (40)
