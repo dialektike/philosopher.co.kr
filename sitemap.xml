@@ -2,16 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://www.philosopher.co.kr/author/dialektike.html</loc>
+    <lastmod>2026-12-11T03:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://www.philosopher.co.kr/category/etc.html</loc>
+    <lastmod>2026-12-11T03:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://www.philosopher.co.kr/index.html</loc>
+    <lastmod>2026-12-11T03:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://www.philosopher.co.kr/2026/12/11/486.html</loc>
+    <lastmod>2026-12-11T03:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://www.philosopher.co.kr/category/data-analysis.html</loc>
     <lastmod>2017-07-29T12:17:24+00:00</lastmod>
   </url><url>
-    <loc>https://www.philosopher.co.kr/category/etc.html</loc>
-    <lastmod>2017-07-29T12:17:24+00:00</lastmod>
-  </url><url>
     <loc>https://www.philosopher.co.kr/author/feelosopia.html</loc>
-    <lastmod>2017-07-29T12:17:24+00:00</lastmod>
-  </url><url>
-    <loc>https://www.philosopher.co.kr/index.html</loc>
     <lastmod>2017-07-29T12:17:24+00:00</lastmod>
   </url><url>
     <loc>https://www.philosopher.co.kr/2017/07/29/485.html</loc>
@@ -94,9 +100,6 @@
   </url><url>
     <loc>https://www.philosopher.co.kr/2016/03/14/394.html</loc>
     <lastmod>2016-03-14T06:13:18+00:00</lastmod>
-  </url><url>
-    <loc>https://www.philosopher.co.kr/author/dialektike.html</loc>
-    <lastmod>2016-01-11T07:07:33+00:00</lastmod>
   </url><url>
     <loc>https://www.philosopher.co.kr/2016/01/11/381.html</loc>
     <lastmod>2016-01-11T07:07:33+00:00</lastmod>
