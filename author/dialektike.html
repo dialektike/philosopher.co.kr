@@ -46,57 +46,56 @@
 
 		<div class="entry-content">
 			<h2 id="introduction">Introduction</h2>
-<p>With a single shell function called <code>알람</code> (Korean for &ldquo;alarm&rdquo;), macOS shows a notification in Notification Center and plays a sound when a long-running terminal command finishes. There is nothing to install; you only add a few lines to <code>~/.zshrc</code>.</p>
+<p>With a single shell function called <code>alarm</code>, macOS shows a notification in Notification Center and plays a sound when a long-running terminal command finishes. There is nothing to install; you only add a few lines to <code>~/.zshrc</code>.</p>
 <p>When you start a command that takes several minutes, such as a build or a package update, and then work in another window, you keep glancing back at the terminal to see whether it is done. This post records how I got rid of that chore and what the result looks like.</p>
 <h2 id="what-osascript-is">What osascript is</h2>
 <p>The tool that shows the notification is <code>osascript</code>, which ships with macOS. It is a command that runs AppleScript from the terminal, and its name comes from OSA (Open Scripting Architecture). AppleScript is a scripting language for controlling Mac apps and system features, and it is normally written and run in the Script Editor app.</p>
 <p>The simplest notification command looks like this.</p>
-<pre><code class="language-zsh">osascript -e 'display notification &quot;작업이 끝났습니다&quot; with title &quot;터미널&quot; sound name &quot;Glass&quot;'
+<pre><code class="language-zsh">osascript -e 'display notification &quot;The job is finished&quot; with title &quot;Terminal&quot; sound name &quot;Glass&quot;'
 </code></pre>
 <ul>
 <li><code>-e</code>: runs the string that follows as a script</li>
 <li><code>display notification</code>: the AppleScript command that posts a notification to Notification Center</li>
 <li><code>with title</code>, <code>sound name</code>: the notification title and the system sound to play</li>
 </ul>
-<p>The Korean text in the example is the message (&ldquo;The job is finished&rdquo;) and the title (&ldquo;Terminal&rdquo;); you can put any text there.</p>
-<p>Besides notifications, <code>osascript</code> lets you do from the terminal things you would normally do in the GUI: setting the volume (<code>set volume output volume 30</code>), controlling the Music app (<code>tell application &quot;Music&quot; to pause</code>), showing a dialog (<code>display dialog &quot;계속할까요?&quot;</code>), and so on.</p>
-<h2 id="writing-the-알람-function">Writing the 알람 function</h2>
-<p>Appending an <code>osascript</code> line to every command is tedious. So I wrote a function that runs a command and shows a notification when it finishes. I gave it a Korean name, <code>알람</code>. zsh allows function names in Korean.</p>
-<pre><code class="language-zsh">알람() {
+<p>Besides notifications, <code>osascript</code> lets you do from the terminal things you would normally do in the GUI: setting the volume (<code>set volume output volume 30</code>), controlling the Music app (<code>tell application &quot;Music&quot; to pause</code>), showing a dialog (<code>display dialog &quot;Continue?&quot;</code>), and so on.</p>
+<h2 id="writing-the-alarm-function">Writing the alarm function</h2>
+<p>Appending an <code>osascript</code> line to every command is tedious. So I wrote a function that runs a command and shows a notification when it finishes. I named it <code>alarm</code>.</p>
+<pre><code class="language-zsh">alarm() {
   &quot;$@&quot;
   local s=$?
   local msg=&quot;$*&quot;
   msg=${msg//\&quot;/}
-  osascript -e &quot;display notification \&quot;$msg (exit $s)\&quot; with title \&quot;작업 완료\&quot; sound name \&quot;Glass\&quot;&quot;
+  osascript -e &quot;display notification \&quot;$msg (exit $s)\&quot; with title \&quot;Job done\&quot; sound name \&quot;Glass\&quot;&quot;
   return $s
 }
-alias n=알람
+alias n=alarm
 </code></pre>
 <p>Line by line:</p>
 <ol>
-<li><code>&quot;$@&quot;</code>: runs the command passed to the function as it is. <code>알람 cargo build</code> runs <code>cargo build</code>.</li>
+<li><code>&quot;$@&quot;</code>: runs the command passed to the function as it is. <code>alarm cargo build</code> runs <code>cargo build</code>.</li>
 <li><code>local s=$?</code>: saves the exit code of the command that just ran. 0 means success; any other number means failure.</li>
 <li><code>local msg=&quot;$*&quot;</code>: turns the whole command into one string to use as the notification text.</li>
 <li><code>msg=${msg//\&quot;/}</code>: removes double quotes from the command beforehand, because they would break the AppleScript syntax.</li>
-<li><code>osascript ...</code>: shows a notification with the command and its exit code, along with the Glass sound. The title <code>작업 완료</code> means &ldquo;Job done&rdquo;.</li>
-<li><code>return $s</code>: returns the original command&rsquo;s exit code unchanged. That is why combinations such as <code>알람 make &amp;&amp; echo ok</code> work as expected.</li>
+<li><code>osascript ...</code>: shows a notification with the command and its exit code, along with the Glass sound.</li>
+<li><code>return $s</code>: returns the original command&rsquo;s exit code unchanged. That is why combinations such as <code>alarm make &amp;&amp; echo ok</code> work as expected.</li>
 </ol>
-<p>The last line, <code>alias n=알람</code>, is a bonus. Typing <code>알람</code> means switching the keyboard between Korean and English twice, so I also made a short English name, <code>n</code>.</p>
+<p>The last line, <code>alias n=alarm</code>, is a bonus: a one-letter name, <code>n</code>, for the same function.</p>
 <h2 id="saving-it-in-zshrc-and-applying-it">Saving it in .zshrc and applying it</h2>
 <p>First I checked which shell I was using with <code>echo $SHELL</code>. The result was <code>/bin/zsh</code>. Recent versions of macOS use zsh as the default shell, so the function goes in <code>~/.zshrc</code>, the zsh configuration file.</p>
 <p>You do not need to open an editor. Paste the block below into the terminal as a whole, and the function is added to the end of the file.</p>
 <pre><code class="language-zsh">cat &gt;&gt; ~/.zshrc &lt;&lt;'EOF'
 
-# 명령이 끝나면 알림 띄우기
-알람() {
+# Show a notification when a command finishes
+alarm() {
   &quot;$@&quot;
   local s=$?
   local msg=&quot;$*&quot;
   msg=${msg//\&quot;/}
-  osascript -e &quot;display notification \&quot;$msg (exit $s)\&quot; with title \&quot;작업 완료\&quot; sound name \&quot;Glass\&quot;&quot;
+  osascript -e &quot;display notification \&quot;$msg (exit $s)\&quot; with title \&quot;Job done\&quot; sound name \&quot;Glass\&quot;&quot;
   return $s
 }
-alias n=알람
+alias n=alarm
 EOF
 </code></pre>
 <p>Here <code>&gt;&gt;</code> means &ldquo;append after the existing contents&rdquo;. Be careful: a single <code>&gt;</code> would erase all your existing settings. Wrapping EOF in single quotes, as in <code>&lt;&lt;'EOF'</code>, keeps symbols such as <code>$@</code> and <code>$?</code> from being interpreted, so they go into the file literally.</p>
@@ -104,53 +103,52 @@ EOF
 <pre><code class="language-zsh">source ~/.zshrc
 </code></pre>
 <p>If several windows are already open, you have to run it once in each of them. <code>.zshrc</code> is read only once, when the shell starts, so a window opened before you added the function does not know the function exists. Closing the window and opening a new one also works.</p>
-<p><strong>Be careful if you are using a conda virtual environment.</strong> In a window where a virtual environment was active, I ran <code>source ~/.zshrc</code> and then <code>알람 python scripts/add_stock.py 006110</code>, and got the following error saying numpy could not be imported.</p>
+<p><strong>Be careful if you are using a conda virtual environment.</strong> In a window where a virtual environment was active, I ran <code>source ~/.zshrc</code> and then <code>alarm python scripts/add_stock.py 006110</code>, and got the following error saying numpy could not be imported.</p>
 <pre><code>ImportError: Unable to import required dependencies:
 numpy: Error importing numpy: you should not try to import numpy from
         its source directory; please exit the numpy source tree, and relaunch
         your python interpreter from there.
 </code></pre>
-<p>The path in the error showed that the Python being run belonged to miniforge&rsquo;s base environment, not to the virtual environment. <code>.zshrc</code> contains the conda initialization code (the <code># &gt;&gt;&gt; conda initialize &gt;&gt;&gt;</code> block), so running <code>source</code> executes that code again and resets PATH to its initial state. Even though the environment name is still shown in the prompt, you have in effect left the virtual environment. The <code>알람</code> function was not the problem.</p>
+<p>The path in the error showed that the Python being run belonged to miniforge&rsquo;s base environment, not to the virtual environment. <code>.zshrc</code> contains the conda initialization code (the <code># &gt;&gt;&gt; conda initialize &gt;&gt;&gt;</code> block), so running <code>source</code> executes that code again and resets PATH to its initial state. Even though the environment name is still shown in the prompt, you have in effect left the virtual environment. The <code>alarm</code> function was not the problem.</p>
 <p>The fix is simple. Activate the virtual environment again and run the command, and it works normally.</p>
-<pre><code class="language-zsh">conda activate 환경이름
-알람 python scripts/add_stock.py 006110
+<pre><code class="language-zsh">conda activate myenv
+alarm python scripts/add_stock.py 006110
 </code></pre>
-<p>(<code>환경이름</code> stands for the name of your environment.)</p>
-<p>If you only want to add the function to a window where a virtual environment is active, paste just the function definition (<code>알람() { ... }</code> and <code>alias n=알람</code>) into the terminal instead of running <code>source ~/.zshrc</code>. That leaves the environment as it is and registers only the function in that window.</p>
+<p>If you only want to add the function to a window where a virtual environment is active, paste just the function definition (<code>alarm() { ... }</code> and <code>alias n=alarm</code>) into the terminal instead of running <code>source ~/.zshrc</code>. That leaves the environment as it is and registers only the function in that window.</p>
 <p>If you prefer to add it with an editor, open the file with <code>nano ~/.zshrc</code>, paste the function at the bottom, save with <code>Ctrl+O</code> and Enter, and exit with <code>Ctrl+X</code>. I do not recommend TextEdit, because it can turn straight quotes into curly quotes.</p>
 <h2 id="test-results-and-usage">Test results and usage</h2>
 <p><code>source ~/.zshrc</code> finished without errors, and I tested the function with a command that waits three seconds.</p>
-<pre><code class="language-zsh">알람 sleep 3
+<pre><code class="language-zsh">alarm sleep 3
 </code></pre>
-<p>Three seconds later a &ldquo;작업 완료&rdquo; notification appeared at the top right of the screen and the Glass sound played. The notification body shows the command together with its exit code, as in <code>sleep 3 (exit 0)</code>.</p>
-<p>From now on, just put <code>알람</code> or <code>n</code> in front of any long-running command.</p>
-<pre><code class="language-zsh">알람 cargo build --release
+<p>Three seconds later a &ldquo;Job done&rdquo; notification appeared at the top right of the screen and the Glass sound played. The notification body shows the command together with its exit code, as in <code>sleep 3 (exit 0)</code>.</p>
+<p>From now on, just put <code>alarm</code> or <code>n</code> in front of any long-running command.</p>
+<pre><code class="language-zsh">alarm cargo build --release
 n brew upgrade
 </code></pre>
 <p>If the notification shows <code>(exit 0)</code>, the command succeeded; any other number means it failed. You know the result without looking at the terminal again.</p>
 <p>If no notification appears, check two things.</p>
 <ul>
-<li>If you see <code>command not found: 알람</code>, the function did not make it into <code>.zshrc</code>. You can check whether it is registered with <code>type 알람</code>.</li>
+<li>If you see <code>command not found: alarm</code>, the function did not make it into <code>.zshrc</code>. You can check whether it is registered with <code>type alarm</code>.</li>
 <li>If there is no error but no notification either, allow notifications under <strong>System Settings → Notifications → Script Editor</strong>. Notifications posted by <code>osascript</code> are treated as coming from Script Editor. A Focus mode that is turned on also hides notifications.</li>
 </ul>
 <h2 id="does-it-work-in-other-terminals">Does it work in other terminals?</h2>
 <p>Yes. The function is registered in the zsh shell, not in the terminal app, so it works the same way in any terminal that uses zsh: iTerm2, Ghostty, Warp, or the integrated terminal in VS Code. <code>osascript</code> is a feature of macOS itself, so it does not depend on the terminal either, and it works inside tmux as well.</p>
 <p>There are a few cases to watch out for, though.</p>
 <ul>
-<li><strong>If you use bash</strong>: put it in <code>~/.bashrc</code> instead of <code>~/.zshrc</code>. The function in this post is written to work in both bash and zsh, but if the Korean function name causes an error, it is safer to use an English name.</li>
+<li><strong>If you use bash</strong>: put it in <code>~/.bashrc</code> instead of <code>~/.zshrc</code>. The function in this post is written to work in both bash and zsh.</li>
 <li><strong>If you use fish</strong>: the syntax is different, so the function has to be written separately.</li>
 <li><strong>If you are connected to another computer over SSH</strong>: the remote server has no <code>osascript</code>, so no notification appears. The function runs on the computer where the command is executed.</li>
 </ul>
 <h2 id="going-further-other-approaches">Going further: other approaches</h2>
-<p><strong>Attaching it to a command that is already running.</strong> You often realize you want a notification only after the command has started. In that case, type <code>osascript -e 'display notification &quot;끝&quot; with title &quot;터미널&quot;'</code> into the window where the command is running and press Enter. The shell holds the input and runs it after the current command finishes. However, if the running program reads keyboard input, that program takes the input and this does not work.</p>
-<p><strong>Getting notified automatically for every long command.</strong> With zsh&rsquo;s <code>preexec</code> and <code>precmd</code> hooks, you can get a notification whenever a command that took longer than a set time finishes, without typing <code>알람</code> at all. The code below reacts to commands that took 30 seconds or more.</p>
+<p><strong>Attaching it to a command that is already running.</strong> You often realize you want a notification only after the command has started. In that case, type <code>osascript -e 'display notification &quot;Done&quot; with title &quot;Terminal&quot;'</code> into the window where the command is running and press Enter. The shell holds the input and runs it after the current command finishes. However, if the running program reads keyboard input, that program takes the input and this does not work.</p>
+<p><strong>Getting notified automatically for every long command.</strong> With zsh&rsquo;s <code>preexec</code> and <code>precmd</code> hooks, you can get a notification whenever a command that took longer than a set time finishes, without typing <code>alarm</code> at all. The code below reacts to commands that took 30 seconds or more.</p>
 <pre><code class="language-zsh">zmodload zsh/datetime
 autoload -Uz add-zsh-hook
 _cmd_start() { _cmd_ts=$EPOCHSECONDS; _cmd_name=$1 }
 _cmd_done() {
   local s=$?
   if [[ -n $_cmd_ts ]] &amp;&amp; (( EPOCHSECONDS - _cmd_ts &gt;= 30 )); then
-    osascript -e &quot;display notification \&quot;${_cmd_name//\&quot;/} (exit $s)\&quot; with title \&quot;터미널\&quot; sound name \&quot;Glass\&quot;&quot;
+    osascript -e &quot;display notification \&quot;${_cmd_name//\&quot;/} (exit $s)\&quot; with title \&quot;Terminal\&quot; sound name \&quot;Glass\&quot;&quot;
   fi
   unset _cmd_ts
 }
